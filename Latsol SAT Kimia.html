@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Latsol Kimia - Stoikiometri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          animation: {
+            'fade-in-up': 'fadeInUp 0.5s ease-out',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+
+  <!-- ================= SCREEN: START ================= -->
+  <div id="screen-start" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="max-w-3xl w-full bg-slate-800 p-8 md:p-12 rounded-2xl shadow-2xl text-center border border-slate-700 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+      
+      <div class="mb-6 flex justify-center">
+         <!-- Chemistry Flask Icon -->
+         <svg class="w-20 h-20 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+         </svg>
+      </div>
+      
+      <h1 class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight text-white">
+        Simulasi HOTS Kimia
+      </h1>
+      <h2 class="text-lg md:text-xl text-teal-300 font-semibold mb-6">
+        Materi: Stoikiometri & Konsep Mol
+      </h2>
+      
+      <div class="bg-slate-700/50 rounded-xl p-6 mb-8 text-left max-w-xl mx-auto border border-slate-600">
+        <h3 class="font-bold text-white mb-3">📋 Instruksi Latihan:</h3>
+        <ul class="list-disc pl-5 space-y-2 text-slate-300">
+          <li>Terdiri dari <strong>50 Soal Pilihan Ganda</strong> berbasis cerita dan <strong>5 Soal Uraian</strong>.</li>
+          <li>Soal disesuaikan dengan rumus catatan: Gas Ideal, Molaritas, Hukum Avogadro, dll.</li>
+          <li>Terdapat <strong>penjelasan otomatis (benar/salah)</strong> setelah menjawab soal pilihan ganda.</li>
+          <li>Siapkan kertas coretan untuk menghitung sebelum memilih jawaban.</li>
+        </ul>
+      </div>
+
+      <button onclick="startQuiz()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg shadow-teal-500/30 transition transform hover:-translate-y-1">
+        Mulai Latihan Sekarang
+      </button>
+      
+      <p class="mt-8 text-xs text-slate-500">
+        Sumber: Latsol Catatan Stoikiometri 
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= SCREEN: QUIZ ================= -->
+  <div id="screen-quiz" class="hidden min-h-screen py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+      
+      <!-- Header & Progress -->
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <span id="quiz-category" class="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-900/30 px-3 py-1 rounded-full">
+            Kategori
+          </span>
+        </div>
+        <div id="quiz-progress-text" class="text-sm font-semibold text-slate-400">
+          Soal 1 / 5
+        </div>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-2 mb-8 overflow-hidden">
+        <div id="quiz-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+
+      <!-- Main Card -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl overflow-hidden mb-6">
+        
+        <!-- Stimulus Box (Hidden if empty) -->
+        <div id="quiz-stimulus-container" class="bg-slate-700/30 p-5 md:p-8 border-b border-slate-700 text-slate-300 hidden">
+          <div class="flex gap-3 mb-3 items-center">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <h3 class="font-semibold text-white">Kasus / Stimulus</h3>
+          </div>
+          <p id="quiz-stimulus" class="whitespace-pre-wrap leading-relaxed text-sm md:text-base"></p>
+        </div>
+
+        <!-- Question Box -->
+        <div class="p-5 md:p-8">
+          <h2 id="quiz-question" class="text-xl md:text-2xl font-semibold mb-6 leading-snug text-white">
+            Pertanyaan
+          </h2>
+
+          <!-- Options -->
+          <div id="quiz-options" class="space-y-3">
+            <!-- Options will be injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback & Next Button -->
+      <div id="quiz-feedback-container" class="hidden animate-fade-in-up">
+        <div id="quiz-feedback-box" class="p-6 rounded-2xl border mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <div id="quiz-feedback-icon"></div>
+            <h3 id="quiz-feedback-title" class="font-bold text-lg"></h3>
+          </div>
+          <div class="pl-10">
+            <p id="quiz-feedback-text" class="opacity-90 leading-relaxed text-sm md:text-base"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-end pb-12">
+          <button onclick="handleNextQuestion()" id="quiz-next-btn" class="bg-teal-600 hover:bg-teal-500 text-white px-8 py-3 rounded-full font-bold shadow-lg flex items-center gap-2 transition">
+            Soal Berikutnya
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= SCREEN: RESULT ================= -->
+  <div id="screen-result" class="hidden min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="max-w-2xl w-full bg-slate-800 p-8 md:p-12 rounded-3xl shadow-2xl text-center border border-slate-700">
+      
+      <h2 class="text-3xl font-bold mb-8 text-white">Latihan Selesai! 🎉</h2>
+      
+      <div class="relative w-48 h-48 mx-auto mb-8">
+        <svg class="w-full h-full" viewBox="0 0 36 36">
+          <path class="text-slate-700" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          <path id="result-circle" class="text-teal-500" stroke-dasharray="0, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="result-score" class="text-5xl font-black text-white">0</span>
+          <span class="text-sm text-slate-400 mt-1">dari 100</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-700/30 rounded-xl p-6 mb-8 border border-slate-600">
+        <p class="text-lg">
+          Kamu menjawab benar <strong id="result-correct" class="text-emerald-400 text-xl">0</strong> dari <strong id="result-total" class="text-teal-400 text-xl">5</strong> soal Pilihan Ganda.
+        </p>
+        <p id="result-message" class="mt-3 text-slate-400 italic">
+          Message
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <button onclick="goToEssay()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition">
+          Lanjut ke Soal Uraian 📝
+        </button>
+        <button onclick="startQuiz()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-full transition">
+          Ulangi Pilihan Ganda 🔄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCREEN: ESSAY ================= -->
+  <div id="screen-essay" class="hidden min-h-screen py-10 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-bold text-white mb-2">Bagian B: Soal Uraian</h2>
+          <p class="text-slate-400">Kerjakan soal-soal berikut menggunakan rumus dari catatanmu.</p>
+        </div>
+        <button onclick="toggleEssayAnswers()" id="essay-toggle-btn" class="border border-teal-500 text-teal-400 hover:bg-teal-500/10 px-5 py-2 rounded-full font-medium transition self-start">
+          Lihat Kunci Jawaban
+        </button>
+      </div>
+
+      <div id="essay-container" class="space-y-6">
+        <!-- Essays will be injected here -->
+      </div>
+
+      <div class="mt-10 mb-20 text-center">
+        <button onclick="goHome()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-8 rounded-full transition inline-flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+          Kembali ke Beranda Utama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- DATA SOAL PILIHAN GANDA KIMIA ---
+    const questionsData = [
+      {
+        id: 1,
+        category: "Gas Ideal",
+        stimulus: "Budi sedang meneliti produksi emisi karbon di laboratorium. Ia menampung gas Karbon Dioksida (CO₂) hasil reaksi ke dalam sebuah wadah tertutup yang bervolume 12,3 Liter. Saat pengukuran dilakukan, suhu di ruangan laboratorium menunjukkan angka 27°C dengan tekanan gas mencapai 2 atm.",
+        question: "Jika Budi ingin melaporkan massa gas yang dihasilkan untuk jurnalnya, berapa gram gas CO₂ yang terdapat di dalam wadah tersebut? (Ar C = 12, O = 16, R = 0,082)",
+        options: [
+          { key: "A", text: "11 gram" },
+          { key: "B", text: "22 gram" },
+          { key: "C", text: "44 gram" },
+          { key: "D", text: "88 gram" },
+          { key: "E", text: "112 gram" }
+        ],
+        correct: "C",
+        explanation: "Menggunakan rumus Gas Ideal: P.V = n.R.T<br>1. Ubah suhu (T) menjadi Kelvin: 27°C + 273 = 300 K.<br>2. Masukkan ke rumus: 2 x 12,3 = n x 0,082 x 300<br>3. 24,6 = n x 24,6 -> <b>n = 1 mol</b>.<br>4. Cari Mr CO₂ = 12 + (2x16) = 44.<br>5. Gunakan rumus Konsep Mol (n = Massa / Mr) -> Massa = n x Mr = 1 mol x 44 = <b>44 gram</b>."
+      },
+      {
+        id: 2,
+        category: "Hukum Avogadro (2 Gas)",
+        stimulus: "Sebuah pabrik mainan mengisi balon terbang dengan dua jenis gas pada kondisi ruangan dengan suhu (T) dan tekanan (P) yang persis sama. Balon pertama diisi dengan 14 gram gas Nitrogen (N₂) sehingga mengembang optimal hingga bervolume 10 Liter. Balon kedua diisi dengan gas Oksigen (O₂) dan dihentikan saat mencapai volume 5 Liter.",
+        question: "Berapakah massa gas Oksigen yang berada di dalam balon kedua tersebut? (Ar N = 14, O = 16)",
+        options: [
+          { key: "A", text: "4 gram" },
+          { key: "B", text: "8 gram" },
+          { key: "C", text: "14 gram" },
+          { key: "D", text: "16 gram" },
+          { key: "E", text: "32 gram" }
+        ],
+        correct: "B",
+        explanation: "Karena 2 gas pada (T, P) sama, gunakan rumus: n₁/V₁ = n₂/V₂<br>1. Cari mol gas 1 (N₂): Mr N₂ = 28. n₁ = 14 / 28 = 0,5 mol.<br>2. Masukkan ke rumus perbandingan: 0,5 mol / 10 L = n₂ / 5 L<br>3. n₂ = (0,5 x 5) / 10 = 2,5 / 10 = <b>0,25 mol</b> O₂.<br>4. Cari Mr O₂ = 32.<br>5. Massa O₂ = n₂ x Mr = 0,25 x 32 = <b>8 gram</b>."
+      },
+      {
+        id: 3,
+        category: "Massa Unsur",
+        stimulus: "Pak Tani ingin menyuburkan lahan sawahnya yang terdeteksi sangat kekurangan unsur Nitrogen. Ia kemudian membeli dan menebarkan 60 kg pupuk Urea (CO(NH₂)₂) murni secara merata ke seluruh sawahnya.",
+        question: "Berapa kilogram massa murni dari unsur Nitrogen (N) yang sebenarnya disumbangkan oleh pupuk tersebut ke dalam tanah? (Ar C = 12, O = 16, N = 14, H = 1)",
+        options: [
+          { key: "A", text: "14 kg" },
+          { key: "B", text: "28 kg" },
+          { key: "C", text: "30 kg" },
+          { key: "D", text: "42 kg" },
+          { key: "E", text: "60 kg" }
+        ],
+        correct: "B",
+        explanation: "Gunakan rumus: Massa Unsur = (Jumlah atom unsur x Ar / Mr Senyawa) x Massa Senyawa.<br>1. Hitung Mr CO(NH₂)₂ = 12 + 16 + (2x14) + (4x1) = 60.<br>2. Jumlah atom N dalam pupuk = 2 atom.<br>3. Massa N = ((2 x 14) / 60) x 60 kg = (28 / 60) x 60 kg = <b>28 kg</b>."
+      },
+      {
+        id: 4,
+        category: "Molaritas Campuran",
+        stimulus: "Siti melakukan kelalaian saat praktikum titrasi. Ia tidak sengaja menuangkan 200 mL larutan HCl 0,5 M ke dalam gelas kimia yang sebelumnya sudah berisi 300 mL larutan HCl 0,2 M. Agar sisa larutan ini tetap bisa digunakan untuk eksperimen selanjutnya, ia harus mengetahui konsentrasi pastinya.",
+        question: "Berapakah Molaritas campuran (Mcamp) dari larutan HCl di dalam gelas kimia tersebut sekarang?",
+        options: [
+          { key: "A", text: "0,25 M" },
+          { key: "B", text: "0,30 M" },
+          { key: "C", text: "0,32 M" },
+          { key: "D", text: "0,35 M" },
+          { key: "E", text: "0,70 M" }
+        ],
+        correct: "C",
+        explanation: "Gunakan rumus Campuran: Mcamp = (n₁ + n₂) / Vtotal. (Ingat n = M x V)<br>1. Mol larutan 1 (n₁) = 0,5 M x 200 mL = 100 mmol.<br>2. Mol larutan 2 (n₂) = 0,2 M x 300 mL = 60 mmol.<br>3. Vtotal = 200 mL + 300 mL = 500 mL.<br>4. Mcamp = (100 + 60) / 500 = 160 / 500 = <b>0,32 M</b>."
+      },
+      {
+        id: 5,
+        category: "Molalitas",
+        stimulus: "Seorang koki di restoran bintang lima meracik kuah kaldu dengan mencampurkan secara presisi 58,5 gram garam dapur (NaCl) ke dalam 500 gram air yang sedang mendidih. Koki ini memiliki kebiasaan mencatat resep rahasianya menggunakan skala molalitas untuk menjaga konsistensi rasa.",
+        question: "Berapakah molalitas (m) dari larutan kuah kaldu garam dapur tersebut? (Ar Na = 23, Cl = 35,5)",
+        options: [
+          { key: "A", text: "0,5 molal" },
+          { key: "B", text: "1,0 molal" },
+          { key: "C", text: "1,5 molal" },
+          { key: "D", text: "2,0 molal" },
+          { key: "E", text: "4,0 molal" }
+        ],
+        correct: "D",
+        explanation: "Gunakan rumus Molalitas: m = n x (1000 / w pelarut).<br>1. Cari Mr NaCl = 23 + 35,5 = 58,5.<br>2. Mol (n) NaCl = Massa / Mr = 58,5 / 58,5 = 1 mol.<br>3. Masukkan ke rumus m = 1 x (1000 / 500 gram) = <b>2 molal</b>."
+      },
+      {
+        id: 6,
+        category: "Volume Gas STP",
+        stimulus: "Di ruang IGD, seorang perawat menyiapkan tabung oksigen (O₂) medis untuk pasien darurat. Tabung tersebut memuat gas yang diukur pada keadaan standar (suhu 0°C dan tekanan 1 atm) dengan volume tepat 11,2 Liter.",
+        question: "Berapa massa murni gas oksigen yang terdapat di dalam tabung tersebut? (Ar O = 16)",
+        options: [
+          { key: "A", text: "8 gram" },
+          { key: "B", text: "16 gram" },
+          { key: "C", text: "32 gram" },
+          { key: "D", text: "44 gram" },
+          { key: "E", text: "64 gram" }
+        ],
+        correct: "B",
+        explanation: "Volume di STP (0°C, 1 atm): V = n x 22,4.<br>1. Cari mol (n) = V / 22,4 = 11,2 / 22,4 = 0,5 mol.<br>2. Massa = n x Mr O₂ = 0,5 x 32 = <b>16 gram</b>."
+      },
+      {
+        id: 7,
+        category: "Volume Gas RTP",
+        stimulus: "Dalam suatu percobaan produksi amonia, ahli kimia mengumpulkan 14 gram gas Nitrogen (N₂) pada ruangan bersuhu 25°C dan bertekanan 1 atm (keadaan ruang/RTP).",
+        question: "Berapa kapasitas volume tabung penyimpanan yang dibutuhkan untuk menampung gas tersebut? (Ar N = 14)",
+        options: [
+          { key: "A", text: "11,2 L" },
+          { key: "B", text: "12 L" },
+          { key: "C", text: "22,4 L" },
+          { key: "D", text: "24 L" },
+          { key: "E", text: "48 L" }
+        ],
+        correct: "B",
+        explanation: "Volume di RTP (25°C, 1 atm): V = n x 24.<br>1. Cari mol (n) = Massa / Mr N₂ = 14 / 28 = 0,5 mol.<br>2. V = 0,5 x 24 = <b>12 Liter</b>."
+      },
+      {
+        id: 8,
+        category: "Molaritas",
+        stimulus: "Seorang barista spesialis minuman manis melarutkan 171 gram gula pasir murni (sukrosa, C₁₂H₂₂O₁₁) ke dalam teko lalu menambahkan air panas hingga total volume larutan menjadi 2 Liter.",
+        question: "Berapakah molaritas larutan gula yang dibuat oleh barista tersebut? (Ar C=12, H=1, O=16)",
+        options: [
+          { key: "A", text: "0,15 M" },
+          { key: "B", text: "0,20 M" },
+          { key: "C", text: "0,25 M" },
+          { key: "D", text: "0,50 M" },
+          { key: "E", text: "1,00 M" }
+        ],
+        correct: "C",
+        explanation: "Rumus Molaritas (M = n / V dalam liter).<br>1. Mr sukrosa = 342.<br>2. Mol (n) = 171 / 342 = 0,5 mol.<br>3. M = 0,5 mol / 2 L = <b>0,25 M</b>."
+      },
+      {
+        id: 9,
+        category: "Jumlah Partikel",
+        stimulus: "Pabrik es batu kristal memotong sebongkah es padat (H₂O) berukuran kecil yang setelah ditimbang massanya tepat 36 gram.",
+        question: "Jika 1 molekul air sangatlah kecil, berapakah perkiraan total jumlah molekul H₂O yang ada dalam bongkahan es tersebut? (Ar H=1, O=16, L=6,02 x 10²³)",
+        options: [
+          { key: "A", text: "3,01 x 10²³ molekul" },
+          { key: "B", text: "6,02 x 10²³ molekul" },
+          { key: "C", text: "1,204 x 10²³ molekul" },
+          { key: "D", text: "1,204 x 10²⁴ molekul" },
+          { key: "E", text: "2,408 x 10²⁴ molekul" }
+        ],
+        correct: "D",
+        explanation: "Jumlah partikel N = n x L.<br>1. Mr H₂O = 18. Mol (n) = 36 / 18 = 2 mol.<br>2. N = 2 x 6,02 x 10²³ = 12,04 x 10²³ = <b>1,204 x 10²⁴ molekul</b>."
+      },
+      {
+        id: 10,
+        category: "Gas Ideal",
+        stimulus: "BMKG melepaskan balon cuaca yang diisi dengan gas Helium (He). Saat mencapai ketinggian tertentu, volume balon berekspansi menjadi 50 Liter, tekanannya terbaca 1,23 atm, dan suhunya tercatat 27°C.",
+        question: "Berdasarkan data instrumen tersebut, hitunglah massa gas Helium di dalam balon cuaca! (Ar He = 4, R = 0,082)",
+        options: [
+          { key: "A", text: "2,5 gram" },
+          { key: "B", text: "5,0 gram" },
+          { key: "C", text: "10 gram" },
+          { key: "D", text: "20 gram" },
+          { key: "E", text: "40 gram" }
+        ],
+        correct: "C",
+        explanation: "Rumus Gas Ideal: P.V = n.R.T<br>1. Suhu T = 27 + 273 = 300 K.<br>2. 1,23 x 50 = n x 0,082 x 300<br>3. 61,5 = n x 24,6  →  n = 2,5 mol.<br>4. Massa = n x Ar He = 2,5 x 4 = <b>10 gram</b>."
+      },
+      {
+        id: 11,
+        category: "Rumus Empiris",
+        stimulus: "Hasil uji laboratorium forensik terhadap sampel racun menunjukkan bahwa komposisinya terdiri atas 40% Karbon (C), 6,67% Hidrogen (H), dan sisanya Oksigen (O) berdasarkan massanya.",
+        question: "Rumus empiris dari sampel racun tersebut adalah... (Ar C=12, H=1, O=16)",
+        options: [
+          { key: "A", text: "CHO" },
+          { key: "B", text: "CH₂O" },
+          { key: "C", text: "CH₂O₂" },
+          { key: "D", text: "C₂H₄O" },
+          { key: "E", text: "C₂H₄O₂" }
+        ],
+        correct: "B",
+        explanation: "Persentase C=40%, H=6,67%, O = 100-(40+6,67)=53,33%.<br>1. Bandingkan mol: (40/12) : (6,67/1) : (53,33/16)<br>2. Mol: 3,33 : 6,67 : 3,33<br>3. Sederhanakan: 1 : 2 : 1  →  <b>CH₂O</b>."
+      },
+      {
+        id: 12,
+        category: "Pengenceran",
+        stimulus: "Petugas kebersihan rumah sakit ingin mengepel lantai menggunakan cairan desinfektan. Ia menuangkan 50 mL desinfektan berkonsentrasi tinggi 10 M ke dalam ember, kemudian menambahkan air keran hingga isi ember mencapai volume 500 mL.",
+        question: "Molaritas cairan pembersih yang digunakan untuk mengepel tersebut sekarang berubah menjadi...",
+        options: [
+          { key: "A", text: "0,5 M" },
+          { key: "B", text: "1,0 M" },
+          { key: "C", text: "2,0 M" },
+          { key: "D", text: "2,5 M" },
+          { key: "E", text: "5,0 M" }
+        ],
+        correct: "B",
+        explanation: "Rumus Pengenceran: M₁.V₁ = M₂.V₂<br>1. 10 M x 50 mL = M₂ x 500 mL<br>2. 500 = M₂ x 500<br>3. M₂ = 500 / 500 = <b>1 M</b>."
+      },
+      {
+        id: 13,
+        category: "Kadar Unsur (Persen)",
+        stimulus: "Perusahaan tambang menganalisis batuan bijih besi. Mineral utama yang terkandung di dalamnya berupa karat besi atau senyawa hematit (Fe₂O₃).",
+        question: "Berapa persentase kadar maksimal unsur Besi murni (Fe) yang dapat diekstraksi dari mineral tersebut? (Ar Fe = 56, O = 16)",
+        options: [
+          { key: "A", text: "30%" },
+          { key: "B", text: "56%" },
+          { key: "C", text: "60%" },
+          { key: "D", text: "70%" },
+          { key: "E", text: "80%" }
+        ],
+        correct: "D",
+        explanation: "1. Mr Fe₂O₃ = (2x56) + (3x16) = 160.<br>2. % Fe = (Jumlah atom Fe x Ar Fe / Mr total) x 100%<br>3. % Fe = (112 / 160) x 100% = 0,7 x 100% = <b>70%</b>."
+      },
+      {
+        id: 14,
+        category: "Molaritas Campuran",
+        stimulus: "Guna mempersiapkan bahan praktikum esok hari, asisten lab mencampurkan sisa 100 mL larutan asam sulfat (H₂SO₄) 0,1 M dengan 400 mL larutan asam sulfat dari stok botol lain yang konsentrasinya 0,2 M.",
+        question: "Molaritas campuran akhir di dalam jerigen asisten lab tersebut adalah...",
+        options: [
+          { key: "A", text: "0,15 M" },
+          { key: "B", text: "0,16 M" },
+          { key: "C", text: "0,18 M" },
+          { key: "D", text: "0,20 M" },
+          { key: "E", text: "0,30 M" }
+        ],
+        correct: "C",
+        explanation: "Mcamp = (n₁ + n₂) / Vtotal<br>1. n₁ = 0,1 M x 100 mL = 10 mmol.<br>2. n₂ = 0,2 M x 400 mL = 80 mmol.<br>3. Mcamp = (10 + 80) / 500 mL = 90 / 500 = <b>0,18 M</b>."
+      },
+      {
+        id: 15,
+        category: "Molalitas",
+        stimulus: "Untuk menguji penurunan titik beku air di luar ruangan bersalju, seorang siswa mencampurkan 30 gram pupuk Urea murni (CO(NH₂)₂) ke dalam wadah tertutup yang berisi 250 gram air.",
+        question: "Hitunglah molalitas larutan uji coba tersebut! (Mr Urea = 60)",
+        options: [
+          { key: "A", text: "0,5 molal" },
+          { key: "B", text: "1,0 molal" },
+          { key: "C", text: "1,5 molal" },
+          { key: "D", text: "2,0 molal" },
+          { key: "E", text: "2,5 molal" }
+        ],
+        correct: "D",
+        explanation: "m = (Massa zat / Mr) x (1000 / Massa pelarut)<br>1. m = (30 / 60) x (1000 / 250)<br>2. m = 0,5 x 4 = <b>2 molal</b>."
+      },
+      {
+        id: 16,
+        category: "Konversi Partikel - Massa",
+        stimulus: "Alat sensor udara mengidentifikasi adanya penumpukan gas buang Karbon Dioksida (CO₂) di suatu ruang isolasi sebanyak tepat 3,01 x 10²³ molekul.",
+        question: "Jika diubah ke dalam bentuk satuan baku massa, berapakah gram CO₂ yang ada di ruangan tersebut? (Mr CO₂ = 44, L = 6,02 x 10²³)",
+        options: [
+          { key: "A", text: "11 gram" },
+          { key: "B", text: "22 gram" },
+          { key: "C", text: "44 gram" },
+          { key: "D", text: "88 gram" },
+          { key: "E", text: "132 gram" }
+        ],
+        correct: "B",
+        explanation: "1. Cari mol: n = N / L = 3,01x10²³ / 6,02x10²³ = 0,5 mol.<br>2. Massa = n x Mr = 0,5 x 44 = <b>22 gram</b>."
+      },
+      {
+        id: 17,
+        category: "Hukum Avogadro (2 Gas)",
+        stimulus: "Pada suhu dan tekanan yang spesifik di laboratorium (T,P sama), siswa menimbang 2 Liter gas Metana (CH₄) dan mendapati massanya 1,6 gram. Pada kondisi ruang yang persis sama, tabung lain berisi gas X tak dikenal bervolume 4 Liter memiliki massa 12,8 gram.",
+        question: "Berdasarkan prinsip Avogadro, massa molekul relatif (Mr) dari gas X tersebut adalah... (Ar C=12, H=1)",
+        options: [
+          { key: "A", text: "16" },
+          { key: "B", text: "32" },
+          { key: "C", text: "44" },
+          { key: "D", text: "48" },
+          { key: "E", text: "64" }
+        ],
+        correct: "E",
+        explanation: "Gunakan perbandingan: n₁/V₁ = n₂/V₂<br>1. Mol gas 1 (CH₄) = 1,6 / 16 = 0,1 mol.<br>2. 0,1 / 2 L = n₂ / 4 L  →  n₂ = 0,2 mol.<br>3. Mr gas X = Massa / mol = 12,8 / 0,2 = <b>64</b>."
+      },
+      {
+        id: 18,
+        category: "Konversi V (STP) - Partikel",
+        stimulus: "Sebuah pabrik pendingin (refrigeran) menggunakan gas Amonia (NH₃) sebagai bahannya. Tangki penyimpanan kecil berisi 5,6 Liter gas amonia yang diukur pada suhu 0°C dan tekanan 1 atm (STP).",
+        question: "Hitunglah jumlah partikel molekul amonia yang ada di dalam tangki tersebut! (L = 6,02 x 10²³)",
+        options: [
+          { key: "A", text: "1,505 x 10²³ molekul" },
+          { key: "B", text: "3,01 x 10²³ molekul" },
+          { key: "C", text: "6,02 x 10²³ molekul" },
+          { key: "D", text: "1,204 x 10²⁴ molekul" },
+          { key: "E", text: "1,505 x 10²⁴ molekul" }
+        ],
+        correct: "A",
+        explanation: "1. Cari mol dari volume STP: n = V / 22,4 = 5,6 / 22,4 = 0,25 mol.<br>2. Cari jumlah partikel: N = n x L = 0,25 x 6,02x10²³ = <b>1,505 x 10²³ molekul</b>."
+      },
+      {
+        id: 19,
+        category: "Konversi Massa - V (RTP)",
+        stimulus: "Dapur sebuah restoran membakar 8 gram gas alam murni Metana (CH₄) untuk memasak hidangan istimewa. Kondisi dapur saat itu terpantau berada pada suhu standar ruangan 25°C dan 1 atm (RTP).",
+        question: "Berapa literkah besaran volume gas alam yang dikonsumsi kompor restoran tersebut? (Ar C=12, H=1)",
+        options: [
+          { key: "A", text: "5,6 L" },
+          { key: "B", text: "11,2 L" },
+          { key: "C", text: "12 L" },
+          { key: "D", text: "22,4 L" },
+          { key: "E", text: "24 L" }
+        ],
+        correct: "C",
+        explanation: "1. Cari mol: n = Massa / Mr = 8 / 16 = 0,5 mol.<br>2. Volume di RTP (25°C): V = n x 24 = 0,5 x 24 = <b>12 Liter</b>."
+      },
+      {
+        id: 20,
+        category: "Gas Ideal",
+        stimulus: "Cerobong asap pabrik membuang 46 gram gas Nitrogen Dioksida (NO₂) polutan berbahaya. Jika tekanan udara di sekitar pabrik adalah 1 atm dan suhu lingkungan menunjukkan angka 27°C.",
+        question: "Tentukan seberapa luas volume area udara murni yang tercemar oleh polutan tersebut jika diasumsikan sebagai gas ideal! (Ar N=14, O=16, R=0,082)",
+        options: [
+          { key: "A", text: "12,3 L" },
+          { key: "B", text: "22,4 L" },
+          { key: "C", text: "24,0 L" },
+          { key: "D", text: "24,6 L" },
+          { key: "E", text: "49,2 L" }
+        ],
+        correct: "D",
+        explanation: "Rumus: V = (n.R.T) / P<br>1. Mr NO₂ = 14 + (2x16) = 46.<br>2. n = 46g / 46 = 1 mol.<br>3. T = 27 + 273 = 300 K.<br>4. V = (1 x 0,082 x 300) / 1 = <b>24,6 Liter</b>."
+      },
+      {
+        id: 21,
+        category: "Molaritas Dasar",
+        stimulus: "Seorang analis kimia forensik perlu menetralkan sisa sampel asam kuat dengan cepat. Ia melarutkan kristal padat soda api (NaOH) sebanyak 4 gram ke dalam labu ukur berukuran 100 mL.",
+        question: "Konsentrasi (Molaritas) larutan penetral yang berhasil dibuat analis tersebut adalah... (Ar Na=23, O=16, H=1)",
+        options: [
+          { key: "A", text: "0,1 M" },
+          { key: "B", text: "0,4 M" },
+          { key: "C", text: "1,0 M" },
+          { key: "D", text: "2,0 M" },
+          { key: "E", text: "4,0 M" }
+        ],
+        correct: "C",
+        explanation: "M = n / V (L)<br>1. Mr NaOH = 40. Mol = 4 / 40 = 0,1 mol.<br>2. Volume = 100 mL = 0,1 Liter.<br>3. M = 0,1 / 0,1 = <b>1,0 M</b>."
+      },
+      {
+        id: 22,
+        category: "Pengenceran Air",
+        stimulus: "Ibu lupa menaruh terlalu banyak bumbu sehingga kaldu sayurnya terlalu asin. Kaldu di panci yang awalnya berisi 200 mL cairan berasa garam (NaCl) 0,5 M, ia tambahkan lagi air tawar murni sebanyak 300 mL.",
+        question: "Berapa kemolaran kaldu tersebut sekarang setelah diencerkan dengan air tambahan?",
+        options: [
+          { key: "A", text: "0,1 M" },
+          { key: "B", text: "0,2 M" },
+          { key: "C", text: "0,25 M" },
+          { key: "D", text: "0,3 M" },
+          { key: "E", text: "0,4 M" }
+        ],
+        correct: "B",
+        explanation: "Pengenceran: M₁.V₁ = M₂.V₂<br>Ingat V₂ adalah Volume Total (200 + 300 = 500 mL).<br>1. 0,5 x 200 = M₂ x 500<br>2. 100 = M₂ x 500  →  M₂ = 100 / 500 = <b>0,2 M</b>."
+      },
+      {
+        id: 23,
+        category: "Massa Unsur Tunggal",
+        stimulus: "Camilan energi yang dimakan atlet balap sepeda mengandung glukosa murni (C₆H₁₂O₆) seberat 180 gram. Tubuh sang atlet membakar habis nutrisi ini untuk menggerakkan otot.",
+        question: "Dari 180 gram bongkahan glukosa tersebut, berapakah massa khusus yang disumbangkan oleh atom Karbon (C) saja? (Ar C=12, H=1, O=16)",
+        options: [
+          { key: "A", text: "12 gram" },
+          { key: "B", text: "24 gram" },
+          { key: "C", text: "36 gram" },
+          { key: "D", text: "72 gram" },
+          { key: "E", text: "96 gram" }
+        ],
+        correct: "D",
+        explanation: "Massa Unsur = (Jumlah atom x Ar / Mr total) x Massa senyawa<br>1. Mr Glukosa = (6x12) + (12x1) + (6x16) = 180.<br>2. Massa C = ((6 x 12) / 180) x 180 gram<br>3. Massa C = (72 / 180) x 180 = <b>72 gram</b>."
+      },
+      {
+        id: 24,
+        category: "Konversi Partikel - Massa",
+        stimulus: "Sebuah meteorit purba jatuh dan didapati mengandung bongkahan partikel atom besi (Fe) sebanyak 1,204 x 10²⁴ atom.",
+        question: "Saat ditimbang di laboratorium ruang angkasa, berapakah massa aktual dari sampel besi meteorit tersebut? (Ar Fe = 56, L = 6,02 x 10²³)",
+        options: [
+          { key: "A", text: "28 gram" },
+          { key: "B", text: "56 gram" },
+          { key: "C", text: "112 gram" },
+          { key: "D", text: "168 gram" },
+          { key: "E", text: "224 gram" }
+        ],
+        correct: "C",
+        explanation: "1. Cari mol: n = N / L = 1,204x10²⁴ / 6,02x10²³ = 2 mol.<br>2. Massa = n x Ar = 2 x 56 = <b>112 gram</b>."
+      },
+      {
+        id: 25,
+        category: "Gas Ideal",
+        stimulus: "Tim evakuasi tambang bawah tanah menyemprotkan 16 gram tabung kecil gas Oksigen (O₂) ke dalam ruang tertutup. Suhu di kedalaman tambang cukup hangat yaitu 27°C dengan tekanan lingkungan 0,82 atm.",
+        question: "Seberapa luas volume oksigen murni yang bisa mengisi rongga bawah tanah tersebut? (Ar O = 16, R = 0,082)",
+        options: [
+          { key: "A", text: "5 L" },
+          { key: "B", text: "10 L" },
+          { key: "C", text: "15 L" },
+          { key: "D", text: "20 L" },
+          { key: "E", text: "25 L" }
+        ],
+        correct: "C",
+        explanation: "Rumus Gas Ideal: V = n.R.T / P<br>1. n = 16g / 32 = 0,5 mol.<br>2. T = 27 + 273 = 300 K.<br>3. V = (0,5 x 0,082 x 300) / 0,82 = 12,3 / 0,82 = <b>15 Liter</b>."
+      },
+      {
+        id: 26,
+        category: "Hukum Avogadro (2 Gas)",
+        stimulus: "Dua buah balon raksasa disiapkan pada festival. Balon biru berisi gas Hidrogen (H₂) 10 Liter yang ternyata beratnya 2 gram. Balon merah yang lebih besar berisi gas Oksigen (O₂) 20 Liter diuji pada kondisi cuaca (suhu dan tekanan) yang persis sama.",
+        question: "Tentukan bobot gas oksigen yang ada di dalam balon merah tersebut! (Ar H=1, O=16)",
+        options: [
+          { key: "A", text: "16 gram" },
+          { key: "B", text: "32 gram" },
+          { key: "C", text: "48 gram" },
+          { key: "D", text: "64 gram" },
+          { key: "E", text: "128 gram" }
+        ],
+        correct: "D",
+        explanation: "Gunakan: n₁/V₁ = n₂/V₂<br>1. Mr H₂ = 2. Mol H₂ = 2g / 2 = 1 mol.<br>2. 1 mol / 10 L = n₂ / 20 L  →  n₂ = 2 mol (Oksigen).<br>3. Mr O₂ = 32. Massa O₂ = 2 mol x 32 = <b>64 gram</b>."
+      },
+      {
+        id: 27,
+        category: "Molalitas",
+        stimulus: "Siswa sekolah memasak ingin membuat es putar. Ia menaburkan 18 gram pemanis glukosa bubuk (C₆H₁₂O₆) ke dalam cetakan yang memuat 200 gram air tawar cair.",
+        question: "Kerapatan molal (molalitas) cairan pembuat es putar tersebut adalah... (Mr Glukosa = 180)",
+        options: [
+          { key: "A", text: "0,25 molal" },
+          { key: "B", text: "0,5 molal" },
+          { key: "C", text: "1,0 molal" },
+          { key: "D", text: "2,0 molal" },
+          { key: "E", text: "5,0 molal" }
+        ],
+        correct: "B",
+        explanation: "m = (Massa / Mr) x (1000 / w air)<br>1. m = (18 / 180) x (1000 / 200)<br>2. m = 0,1 x 5 = <b>0,5 molal</b>."
+      },
+      {
+        id: 28,
+        category: "Volume STP ke Mr",
+        stimulus: "Dalam suatu investigasi kebocoran pabrik kimia, aparat menangkap sampel sebuah gas berbahaya tak berbau. Setelah diukur pada titik 0°C dan tekanan absolut 1 atm (STP), 4,48 Liter dari gas ini beratnya mencapai 14 gram.",
+        question: "Massa Molekul Relatif (Mr) gas berbahaya misterius ini adalah...",
+        options: [
+          { key: "A", text: "14" },
+          { key: "B", text: "28" },
+          { key: "C", text: "42" },
+          { key: "D", text: "56" },
+          { key: "E", text: "70" }
+        ],
+        correct: "E",
+        explanation: "1. Cari mol di STP: n = V / 22,4 = 4,48 / 22,4 = 0,2 mol.<br>2. n = Massa / Mr  →  Mr = Massa / n<br>3. Mr = 14 / 0,2 = <b>70</b>."
+      },
+      {
+        id: 29,
+        category: "Rumus Molekul",
+        stimulus: "Melalui uji spektrometer, minyak atsiri daun memiliki fraksi hidrokarbon sederhana dengan perbandingan atom empiris berupa gugus Metil (CH₃). Setelah dianalisis massa jenis gasnya, diketahui Mr molekul sebenarnya bernilai 30.",
+        question: "Apakah rumus kimia (rumus molekul) yang sesungguhnya dari senyawa hidrokarbon pembentuk aroma daun tersebut? (Ar C=12, H=1)",
+        options: [
+          { key: "A", text: "CH₄" },
+          { key: "B", text: "C₂H₄" },
+          { key: "C", text: "C₂H₆" },
+          { key: "D", text: "C₃H₈" },
+          { key: "E", text: "C₄H₁₀" }
+        ],
+        correct: "C",
+        explanation: "Rumus: (Mr Empiris)n = Mr Molekul<br>1. Mr (CH₃) = 12 + 3 = 15.<br>2. (15)n = 30  →  n = 2.<br>3. Kalikan rumus empiris: (CH₃)₂ = <b>C₂H₆ (Etana)</b>."
+      },
+      {
+        id: 30,
+        category: "Massa Unsur",
+        stimulus: "Kapur tulis padat yang digunakan dosen untuk mengajar di papan tulis terbuat dari Kalsium Karbonat murni (CaCO₃). Panjang satu batang kapur tersebut ditimbang seberat 50 gram.",
+        question: "Seandainya kita bisa memisahkan semua unsur gas di kapur padat ini, berapa gram Oksigen (O) yang dipenjara dalam kapur tersebut? (Ar Ca=40, C=12, O=16)",
+        options: [
+          { key: "A", text: "12 gram" },
+          { key: "B", text: "16 gram" },
+          { key: "C", text: "24 gram" },
+          { key: "D", text: "40 gram" },
+          { key: "E", text: "48 gram" }
+        ],
+        correct: "C",
+        explanation: "1. Mr CaCO₃ = 40 + 12 + (3x16) = 100.<br>2. Massa O = (3 x Ar O / Mr) x Massa Kapur<br>3. Massa O = (48 / 100) x 50 = 0,48 x 50 = <b>24 gram</b>."
+      },
+      {
+        id: 31,
+        category: "Molaritas ke Massa",
+        stimulus: "Asisten laboratorium diminta untuk menyajikan 500 mL larutan Kalium Hidroksida (KOH) dengan konsentrasi yang tepat yaitu 0,2 M untuk ujian praktik titrasi siswa besok pagi.",
+        question: "Berapa massa bubuk kristal padat KOH yang harus ia timbang dengan neraca analitik? (Ar K=39, O=16, H=1)",
+        options: [
+          { key: "A", text: "2,8 gram" },
+          { key: "B", text: "5,6 gram" },
+          { key: "C", text: "11,2 gram" },
+          { key: "D", text: "28 gram" },
+          { key: "E", text: "56 gram" }
+        ],
+        correct: "B",
+        explanation: "Rumus M = n / V  →  n = M x V<br>1. n = 0,2 M x 0,5 Liter = 0,1 mol.<br>2. Mr KOH = 39 + 16 + 1 = 56.<br>3. Massa = n x Mr = 0,1 x 56 = <b>5,6 gram</b>."
+      },
+      {
+        id: 32,
+        category: "Pengenceran",
+        stimulus: "Ani menemukan botol cuka biang (asam asetat) yang sangat pekat berukuran 50 mL dengan konsentrasi 2 M. Karena terlalu tajam baunya, ia menuangkannya ke botol besar lalu menambah air kran sampai tinggi cairan setara dengan skala 200 mL.",
+        question: "Seberapa pekatkah molaritas cuka milik Ani sekarang?",
+        options: [
+          { key: "A", text: "0,1 M" },
+          { key: "B", text: "0,2 M" },
+          { key: "C", text: "0,25 M" },
+          { key: "D", text: "0,5 M" },
+          { key: "E", text: "1,0 M" }
+        ],
+        correct: "D",
+        explanation: "Pengenceran M₁.V₁ = M₂.V₂<br>1. 2 M x 50 mL = M₂ x 200 mL<br>2. 100 = 200 M₂  →  M₂ = 100 / 200 = <b>0,5 M</b>."
+      },
+      {
+        id: 33,
+        category: "Konversi Massa - Partikel",
+        stimulus: "Sebuah cincin pernikahan murni antik dileburkan di toko perhiasan. Berat kepingan emas padat (Au) tersebut tercatat menunjuk angka tepat 19,7 gram.",
+        question: "Bila logam tak kasat mata dipecah, berapa jumlah atom emas yang bertumpuk membentuk cincin kecil nan berharga itu? (Ar Au = 197, L = 6,02 x 10²³)",
+        options: [
+          { key: "A", text: "1,204 x 10²² atom" },
+          { key: "B", text: "3,010 x 10²² atom" },
+          { key: "C", text: "6,020 x 10²² atom" },
+          { key: "D", text: "1,204 x 10²³ atom" },
+          { key: "E", text: "6,020 x 10²³ atom" }
+        ],
+        correct: "C",
+        explanation: "1. Mol (n) = Massa / Ar = 19,7 / 197 = 0,1 mol.<br>2. Jumlah Partikel N = n x L = 0,1 x 6,02 x 10²³ = <b>6,02 x 10²² atom</b>."
+      },
+      {
+        id: 34,
+        category: "Volume RTP ke Massa",
+        stimulus: "Untuk mengemas keripik kentang premium agar renyah berbulan-bulan, mesin pabrik menyuntikkan gas Nitrogen murni (N₂) sebanyak 12 Liter per batch pada suhu kamar 25°C dan 1 atm (RTP).",
+        question: "Hitunglah berat massa gas pengawet keripik yang disuntikkan tersebut untuk mencatat pengeluaran stok di buku inventaris! (Ar N = 14)",
+        options: [
+          { key: "A", text: "7 gram" },
+          { key: "B", text: "14 gram" },
+          { key: "C", text: "28 gram" },
+          { key: "D", text: "42 gram" },
+          { key: "E", text: "56 gram" }
+        ],
+        correct: "B",
+        explanation: "1. Mol di RTP: n = V / 24 = 12 / 24 = 0,5 mol.<br>2. Mr N₂ = 28.<br>3. Massa = n x Mr = 0,5 x 28 = <b>14 gram</b>."
+      },
+      {
+        id: 35,
+        category: "Gas Ideal Menentukan Senyawa",
+        stimulus: "Detektif menyita botol kaca berisi gas misterius seberat 32 gram. Botol memiliki volume ruang 12,3 Liter. Kondisi ruangan penyitaan pada suhu 27°C dengan tekanan lingkungan tepat 2 atm. (R = 0,082).",
+        question: "Setelah dicocokkan Mr-nya dengan daftar database, teridentifikasi identitas gas tersebut adalah...",
+        options: [
+          { key: "A", text: "CH₄ (Mr=16)" },
+          { key: "B", text: "N₂ (Mr=28)" },
+          { key: "C", text: "O₂ (Mr=32)" },
+          { key: "D", text: "CO₂ (Mr=44)" },
+          { key: "E", text: "SO₂ (Mr=64)" }
+        ],
+        correct: "C",
+        explanation: "1. P.V = n.R.T  →  2 x 12,3 = n x 0,082 x 300<br>2. 24,6 = 24,6 n  →  n = 1 mol.<br>3. Mr = Massa / n = 32g / 1 mol = 32. Identitasnya adalah gas <b>O₂</b>."
+      },
+      {
+        id: 36,
+        category: "Molaritas Campuran Identik",
+        stimulus: "Dua cangkir zat pembersih korosi dicampur jadi satu ember. Cangkir pertama menuang 100 mL asam nitrat (HNO₃) 0,4 M, diikuti dengan cangkir kedua yang menumpahkan 100 mL asam nitrat yang lebih encer 0,2 M.",
+        question: "Konsentrasi racikan asam penyerang korosi ini mendatar rata menjadi tingkat kepekatan campuran sebesar...",
+        options: [
+          { key: "A", text: "0,15 M" },
+          { key: "B", text: "0,20 M" },
+          { key: "C", text: "0,30 M" },
+          { key: "D", text: "0,40 M" },
+          { key: "E", text: "0,60 M" }
+        ],
+        correct: "C",
+        explanation: "Mcamp = (n₁ + n₂) / (V₁ + V₂)<br>1. n₁ = 0,4 M x 100 mL = 40 mmol.<br>2. n₂ = 0,2 M x 100 mL = 20 mmol.<br>3. Mcamp = (40 + 20) / (100+100) = 60 / 200 = <b>0,3 M</b>."
+      },
+      {
+        id: 37,
+        category: "Molalitas",
+        stimulus: "Pabrik permen membuat larutan jenuh awal dengan memasukkan 34,2 gram butiran gula sukrosa (C₁₂H₂₂O₁₁) pada tangki yang memuat 500 gram air mendidih untuk karamelisasi.",
+        question: "Angka molalitas cairan gula dasar permen ini di panel indikator pabrik akan menunjukkan angka... (Mr sukrosa = 342)",
+        options: [
+          { key: "A", text: "0,1 molal" },
+          { key: "B", text: "0,2 molal" },
+          { key: "C", text: "0,4 molal" },
+          { key: "D", text: "1,0 molal" },
+          { key: "E", text: "2,0 molal" }
+        ],
+        correct: "B",
+        explanation: "1. Cari mol sukrosa = 34,2 / 342 = 0,1 mol.<br>2. m = n x (1000/w) = 0,1 x (1000/500) = 0,1 x 2 = <b>0,2 molal</b>."
+      },
+      {
+        id: 38,
+        category: "Massa ke Volume STP",
+        stimulus: "Petugas pemadam kebakaran menggunakan alat pemadam (APAR) berisi bubuk padat yang pecah menjadi gas Karbon Dioksida (CO₂). Salah satu alat rusak dan hanya bisa menyemburkan tepat 22 gram gas CO₂ di udara bersuhu ekstrim 0°C dan 1 atm (STP).",
+        question: "Volume gelembung gas proteksi pencegah api yang terbentuk akibat insiden ini hanyalah sebesar... (Ar C=12, O=16)",
+        options: [
+          { key: "A", text: "5,6 Liter" },
+          { key: "B", text: "11,2 Liter" },
+          { key: "C", text: "22,4 Liter" },
+          { key: "D", text: "44,8 Liter" },
+          { key: "E", text: "89,6 Liter" }
+        ],
+        correct: "B",
+        explanation: "1. Mr CO₂ = 44.<br>2. n = 22g / 44 = 0,5 mol.<br>3. V (STP) = n x 22,4 = 0,5 x 22,4 = <b>11,2 Liter</b>."
+      },
+      {
+        id: 39,
+        category: "Kadar Persentase Unsur",
+        stimulus: "Dokter menyarankan pil kalsium untuk mencegah pengeroposan tulang (osteoporosis). Pil ini bahannya diambil dari kalsium karbonat murni (CaCO₃).",
+        question: "Berapa persentase zat gizi kalsium (Ca) tulang yang bisa diserap maksimal per gramnya dari setiap butiran obat kapur tersebut? (Ar Ca=40, C=12, O=16)",
+        options: [
+          { key: "A", text: "12%" },
+          { key: "B", text: "16%" },
+          { key: "C", text: "24%" },
+          { key: "D", text: "40%" },
+          { key: "E", text: "48%" }
+        ],
+        correct: "D",
+        explanation: "1. Mr CaCO₃ = 40 + 12 + 48 = 100.<br>2. Persen Ca = (Ar Ca / Mr) x 100% = (40 / 100) x 100% = <b>40%</b>."
+      },
+      {
+        id: 40,
+        category: "Hukum Avogadro Abstrak",
+        stimulus: "Di festival, penjual memiliki tabung silinder kecil berukuran 5 Liter yang terbukti pas menyimpan 1 mol gas Karbit A. Ia kemudian melihat tabung karnaval logam yang identik tekanan dan suhunya, namun ukurannya 3 kali lipat lebih besar yaitu 15 Liter untuk diisi gas B.",
+        question: "Menurut asas Avogadro (V~n), berapa kapasitas mol gas B yang dapat ditampung penuh oleh silinder besar itu?",
+        options: [
+          { key: "A", text: "1 mol" },
+          { key: "B", text: "2 mol" },
+          { key: "C", text: "3 mol" },
+          { key: "D", text: "4 mol" },
+          { key: "E", text: "5 mol" }
+        ],
+        correct: "C",
+        explanation: "n₁/V₁ = n₂/V₂<br>1. 1 mol / 5 L = n₂ / 15 L<br>2. 5 n₂ = 15  →  n₂ = <b>3 mol</b>."
+      },
+      {
+        id: 41,
+        category: "Gas Ideal ke Massa",
+        stimulus: "Suatu kompor piknik mini menyemburkan gas pendorong Propana (C₃H₈). Alat baca katup menahan gas pada ruang hampa bertekanan 4 atm dalam selang berkapasitas volume 6,15 Liter di bawah suhu sinar terik matahari 27°C.",
+        question: "Kalkulasikan berapa massa aktual propana yang terjebak menyumpal selang sempit gas piknik tersebut! (Ar C=12, H=1, R=0,082)",
+        options: [
+          { key: "A", text: "11 gram" },
+          { key: "B", text: "22 gram" },
+          { key: "C", text: "33 gram" },
+          { key: "D", text: "44 gram" },
+          { key: "E", text: "88 gram" }
+        ],
+        correct: "D",
+        explanation: "1. T = 273+27=300 K. P.V = n.R.T<br>2. 4 x 6,15 = n x 0,082 x 300<br>3. 24,6 = n x 24,6  →  n = 1 mol.<br>4. Mr C₃H₈ = (3x12) + (8x1) = 44. Massa = 1 mol x 44 = <b>44 gram</b>."
+      },
+      {
+        id: 42,
+        category: "Pengenceran Volum Air Tambahan",
+        stimulus: "Ilmuwan geologi ingin mengetes korosi batuan dengan asam lemah. Ia mengambil pipet berisi larutan HCl 1 Molar padat sebanyak 100 mL, lalu ia menginginkan larutan itu melunak kandungannya menjadi setingkat 0,1 M saja.",
+        question: "Berapa mL volume air kran penetral ekstra yang 'secara khusus ditambahkan' menyusul ke dalam ember asam sang ilmuwan?",
+        options: [
+          { key: "A", text: "100 mL" },
+          { key: "B", text: "500 mL" },
+          { key: "C", text: "800 mL" },
+          { key: "D", text: "900 mL" },
+          { key: "E", text: "1000 mL" }
+        ],
+        correct: "D",
+        explanation: "M₁.V₁ = M₂.V₂<br>1. 1 M x 100 mL = 0,1 M x V₂<br>2. V₂ total = 1000 mL.<br>3. Vol Air tambahan = V₂ - V₁ = 1000 - 100 = <b>900 mL</b>."
+      },
+      {
+        id: 43,
+        category: "Partikel Ion",
+        stimulus: "Orang pesisir menjemur 0,1 mol garam dapur padat utuh (NaCl) yang tersisa. Saat jatuh tumpah ke genangan air, seluruh NaCl hancur terpisah menjadi atom kepingan ion tunggal bermuatan positif Na+ secara paripurna tanpa sisa klorinnya.",
+        question: "Hitunglah secara presisi kalkulator partikel jumlah kepingan Ion Natrium (Na+) mandiri yang melayang-layang menyebar! (L = 6,02 x 10²³)",
+        options: [
+          { key: "A", text: "3,01 x 10²² ion" },
+          { key: "B", text: "6,02 x 10²² ion" },
+          { key: "C", text: "1,20 x 10²³ ion" },
+          { key: "D", text: "3,01 x 10²³ ion" },
+          { key: "E", text: "6,02 x 10²³ ion" }
+        ],
+        correct: "B",
+        explanation: "Karena 1 molekul NaCl pecah memisah menghasilkan tepat 1 ion Na+ dan 1 ion Cl-. Maka mol ion Na+ = 0,1 mol juga.<br>Jumlah ion N = n x L = 0,1 x 6,02x10²³ = <b>6,02 x 10²² partikel ion</b>."
+      },
+      {
+        id: 44,
+        category: "Molaritas Asam Kuat",
+        stimulus: "Teknisi aki motor memeriksa konsentrasi cairan di sebuah wadah raksasa. Terdapat 9,8 gram murni cairan mematikan asam sulfat aki (H₂SO₄) yang menari-nari melarut luas dalam genangan air tawar sebanyak 2 Liter pelarut.",
+        question: "Status derajat kepekatan Molaritas pada monitor meteran cairan aki raksasa tersebut akan terpaku di batas angka...",
+        options: [
+          { key: "A", text: "0,05 M" },
+          { key: "B", text: "0,10 M" },
+          { key: "C", text: "0,25 M" },
+          { key: "D", text: "0,50 M" },
+          { key: "E", text: "1,00 M" }
+        ],
+        correct: "A",
+        explanation: "1. Mr H₂SO₄ = 98.<br>2. mol n = 9,8g / 98 = 0,1 mol.<br>3. M = n / V = 0,1 mol / 2 L = <b>0,05 M</b>."
+      },
+      {
+        id: 45,
+        category: "RTP Volum ke Massa",
+        stimulus: "Pesawat ruang angkasa membocorkan sekitar 1,7 gram gas pesanggrahan Amonia bau (NH₃) ke kabin utama. Sistem navigasi suhu menjaga temperatur tetap stabil di posisi ruang tamu bumi yakni 25°C dan tekanan normal 1 atm (RTP).",
+        question: "Radius luas cakupan ruang yang akan dipenuhi gas berbau tidak sedap tersebut memakan tempat bervolume... (Ar N=14, H=1)",
+        options: [
+          { key: "A", text: "1,2 L" },
+          { key: "B", text: "2,24 L" },
+          { key: "C", text: "2,4 L" },
+          { key: "D", text: "4,8 L" },
+          { key: "E", text: "11,2 L" }
+        ],
+        correct: "C",
+        explanation: "1. Mr NH₃ = 17.<br>2. mol n = 1,7 / 17 = 0,1 mol.<br>3. V (RTP) = n x 24 = 0,1 x 24 = <b>2,4 Liter</b>."
+      },
+      {
+        id: 46,
+        category: "Molalitas Rumit Dasar",
+        stimulus: "Peneliti menamai sebuah bejana kaca dengan label 'Larutan NaOH 1 molal'. Larutan 1 molal didefinisikan sebagai larutnya 1 mol zat reagen kering tepat ke dalam 1000 gram air mendidih. Total seisi bejana yang tercipta ini berarti memuat 1040 gram material secara keseluruhan.",
+        question: "Jika asisten lab menciduk tumpah dan hanya sukses menampung 520 gram saja larutan ini dari dalam bejana raksasa tadi, berapakah takaran gram kristal NaOH (Mr=40) yang sejatinya ikut terbawa?",
+        options: [
+          { key: "A", text: "10 gram" },
+          { key: "B", text: "20 gram" },
+          { key: "C", text: "40 gram" },
+          { key: "D", text: "80 gram" },
+          { key: "E", text: "100 gram" }
+        ],
+        correct: "B",
+        explanation: "Perbandingan senilai sederhana.<br>1. Dalam 1040g massa larutan total terdapat 40g NaOH murni.<br>2. Dalam 520g larutan, maka massa NaOH = (520 / 1040) x 40g = 0,5 x 40g = <b>20 gram</b>."
+      },
+      {
+        id: 47,
+        category: "Rumus Molekul Karbon",
+        stimulus: "Sisa uap penyulingan minyak mentah berupa hidrokarbon ringan yang strukturnya kaya energi didominasi 85,7% kandungan rantai karbon. Sensor densitas mendeteksi molekul utuhnya ber-Mr=42. (Sisa komponen tentulah senyawa hidrogen).",
+        question: "Prediksi secara spesifik Rumus Molekul kimia bensin mentah itu yang menjadi biang kerok uapnya? (Ar C=12, H=1)",
+        options: [
+          { key: "A", text: "CH₂" },
+          { key: "B", text: "C₂H₄" },
+          { key: "C", text: "C₃H₆" },
+          { key: "D", text: "C₄H₈" },
+          { key: "E", text: "C₅H₁₀" }
+        ],
+        correct: "C",
+        explanation: "1. Mol C = 85,7/12 = 7,14. Mol H = (100-85,7)/1 = 14,3/1 = 14,3.<br>2. Perbandingan mol C:H = 1 : 2. Rumus Empiris (CH₂).<br>3. Mr (CH₂) = 14.  (14)n = 42  →  n = 3.<br>4. (CH₂)₃ = <b>C₃H₆</b>."
+      },
+      {
+        id: 48,
+        category: "Gas Ideal T Ekstrim",
+        stimulus: "Pemanggang super panas industri baja memompa tabung semprot berisi 16 gram gas murni pemantik api Metana (CH₄). Ruang selang kompor memanas drastis hingga suhu absolut 400 Kelvin dan tekanan dijaga kendur sebesar 0,82 atm agar tidak meledak.",
+        question: "Secara fisis kompresi memuai hingga berapakah volume bentangan gas Metana yang ada di selang panggang tersebut? (Ar C=12, H=1)",
+        options: [
+          { key: "A", text: "10 L" },
+          { key: "B", text: "20 L" },
+          { key: "C", text: "30 L" },
+          { key: "D", text: "40 L" },
+          { key: "E", text: "50 L" }
+        ],
+        correct: "D",
+        explanation: "Rumus PV = nRT<br>1. Mr CH₄ = 16. n = 16/16 = 1 mol.<br>2. P = 0,82 atm. T = 400 K.<br>3. V = (1 x 0,082 x 400) / 0,82 = 32,8 / 0,82 = <b>40 Liter</b>."
+      },
+      {
+        id: 49,
+        category: "Campuran Molaritas Seragam",
+        stimulus: "Dua cairan pekat alkali bumi tumpah ke kolam. Pertama tercampur bocoran tong berisi 50 mL larutan Barium Hidroksida Ba(OH)₂ dengan kepekatan 0,2 M, lalu tersiram lagi bocoran 50 mL dari tong Ba(OH)₂ sebelah yang lebih jenuh yakni 0,6 M.",
+        question: "Titik temu rata-rata level kepekatan kimia yang harus dinetralkan petugas di kubangan tumpahan beracun tersebut adalah di Molaritas...",
+        options: [
+          { key: "A", text: "0,3 M" },
+          { key: "B", text: "0,4 M" },
+          { key: "C", text: "0,5 M" },
+          { key: "D", text: "0,6 M" },
+          { key: "E", text: "0,8 M" }
+        ],
+        correct: "B",
+        explanation: "1. n₁ = 0,2 M x 50 mL = 10 mmol.<br>2. n₂ = 0,6 M x 50 mL = 30 mmol.<br>3. Mcamp = (10 + 30) / (50 + 50) = 40 / 100 = <b>0,4 M</b>."
+      },
+      {
+        id: 50,
+        category: "Gas Campuran STP",
+        stimulus: "Ilmuwan selam mencampur nafas udara tabung tabung laut buatan sendiri berisi gabungan: 8 gram udara Oksigen (O₂) kehidupan dan 14 gram udara penstabil Nitrogen (N₂). Gas di campur di lab utara yang suhunya 0°C standar 1 atm (STP).",
+        question: "Apabila kedua gas memuai bersama tanpa bereaksi, seberapa sesakkah volume total ruang lab silinder utama yang dibutuhkannya? (Ar N=14, O=16)",
+        options: [
+          { key: "A", text: "5,6 L" },
+          { key: "B", text: "11,2 L" },
+          { key: "C", text: "16,8 L" },
+          { key: "D", text: "22,4 L" },
+          { key: "E", text: "33,6 L" }
+        ],
+        correct: "C",
+        explanation: "Pada P dan T sama, campuran gas dapat dihitung dari mol total.<br>1. Mol O₂ = 8 / 32 = 0,25 mol.<br>2. Mol N₂ = 14 / 28 = 0,5 mol.<br>3. Mol Total = 0,75 mol.<br>4. Volume total (STP) = n_total x 22,4 = 0,75 x 22,4 = <b>16,8 Liter</b>."
+      }
+    ];
+
+    // --- DATA SOAL URAIAN KIMIA ---
+    const essaysData = [
+      {
+        id: 1,
+        category: "Jumlah Partikel",
+        question: "Dalam sebuah tabung reaksi terdapat 0,5 mol gas Metana (CH₄). Berdasarkan rumus pada catatanmu, tentukanlah massa gas tersebut dan jumlah molekul CH₄ di dalamnya! (Ar C = 12, H = 1, Bilangan Avogadro L = 6,02 x 10²³)",
+        answerHTML: "<p><strong>Penyelesaian:</strong></p><ul class='list-disc pl-5 space-y-1 mt-2'><li>Mr CH₄ = 12 + (4 x 1) = 16.</li><li><strong>Mencari Massa:</strong><br>n = Massa / Mr  → Massa = n x Mr<br>Massa = 0,5 mol x 16 = <strong>8 gram</strong>.</li><li><strong>Mencari Jumlah Molekul:</strong><br>N = n x L<br>N = 0,5 x (6,02 x 10²³)<br>N = <strong>3,01 x 10²³ molekul</strong>.</li></ul>"
+      },
+      {
+        id: 2,
+        category: "Volume Gas STP & RTP",
+        question: "Suatu sampel gas Oksigen (O₂) memiliki massa 16 gram. Hitunglah volume gas tersebut jika diukur pada keadaan standar (STP) dan keadaan ruang (RTP)! (Ar O = 16)",
+        answerHTML: "<p><strong>Penyelesaian:</strong></p><ul class='list-disc pl-5 space-y-1 mt-2'><li>Mr O₂ = 16 x 2 = 32.</li><li>Mol (n) = Massa / Mr = 16 / 32 = 0,5 mol.</li><li><strong>Volume STP (0°C, 1 atm):</strong><br>V = n x 22,4 = 0,5 x 22,4 = <strong>11,2 Liter</strong>.</li><li><strong>Volume RTP (25°C, 1 atm):</strong><br>V = n x 24 = 0,5 x 24 = <strong>12 Liter</strong>.</li></ul>"
+      },
+      {
+        id: 3,
+        category: "Pengenceran Larutan",
+        question: "Seorang laboran memiliki 100 mL larutan asam sulfat (H₂SO₄) dengan konsentrasi 2 M. Ia ingin melakukan pengenceran agar konsentrasinya turun menjadi 0,5 M. Berapa mL air murni yang harus ia tambahkan ke dalam gelas ukur tersebut?",
+        answerHTML: "<p><strong>Penyelesaian:</strong></p><ul class='list-disc pl-5 space-y-1 mt-2'><li>Gunakan rumus Pengenceran: <strong>M₁ . V₁ = M₂ . V₂</strong></li><li>2 M x 100 mL = 0,5 M x V₂</li><li>200 = 0,5 x V₂</li><li>V₂ (Volume akhir total) = 400 mL.</li><li>Volume air yang ditambahkan = V₂ - V₁ = 400 mL - 100 mL = <strong>300 mL</strong>.</li></ul>"
+      },
+      {
+        id: 4,
+        category: "Rumus Empiris & Molekul",
+        question: "Suatu senyawa hidrokarbon mengandung 85,7% massa Karbon dan 14,3% massa Hidrogen. Jika diketahui massa molekul relatif (Mr) senyawa tersebut adalah 56, tentukan Rumus Molekul senyawa tersebut! (Ar C=12, H=1)",
+        answerHTML: "<p><strong>Penyelesaian:</strong></p><ul class='list-disc pl-5 space-y-1 mt-2'><li>Misalkan massa total 100 gram, maka C = 85,7 gr dan H = 14,3 gr.</li><li>Perbandingan mol C : H = (85,7 / 12) : (14,3 / 1)<br>= 7,14 : 14,3 = 1 : 2.</li><li><strong>Rumus Empiris (RE)</strong> = CH₂.</li><li><strong>Mencari Rumus Molekul:</strong><br>Mr (CH₂)n = 56<br>(12 + 2)n = 56<br>14n = 56  →  n = 4.</li><li>Rumus Molekul = (CH₂)₄ = <strong>C₄H₈</strong>.</li></ul>"
+      },
+      {
+        id: 5,
+        category: "Kadar Unsur dalam Senyawa",
+        question: "Bijih besi banyak mengandung mineral hematit berupa senyawa Fe₂O₃. Berapa persen (%) kadar unsur Besi (Fe) murni yang terdapat di dalam senyawa Fe₂O₃ tersebut? (Ar Fe = 56, O = 16)",
+        answerHTML: "<p><strong>Penyelesaian:</strong></p><ul class='list-disc pl-5 space-y-1 mt-2'><li>Mr Fe₂O₃ = (2 x 56) + (3 x 16) = 112 + 48 = 160.</li><li>Gunakan pengembangan rumus Massa Unsur (menjadi Persentase):<br>Kadar Fe = ((Jumlah atom Fe x Ar Fe) / Mr Fe₂O₃) x 100%</li><li>Kadar Fe = ((2 x 56) / 160) x 100%</li><li>Kadar Fe = (112 / 160) x 100% = 0,7 x 100% = <strong>70%</strong>.</li></ul>"
+      }
+    ];
+
+    // --- STATE VARIABLES ---
+    let currentQIndex = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let isAnswered = false;
+    let showEssayAnswer = false;
+
+    // --- DOM ELEMENTS ---
+    const screens = {
+      start: document.getElementById('screen-start'),
+      quiz: document.getElementById('screen-quiz'),
+      result: document.getElementById('screen-result'),
+      essay: document.getElementById('screen-essay')
+    };
+
+    // Quiz Elements
+    const elCategory = document.getElementById('quiz-category');
+    const elProgressText = document.getElementById('quiz-progress-text');
+    const elProgressBar = document.getElementById('quiz-progress-bar');
+    
+    const elStimulusContainer = document.getElementById('quiz-stimulus-container');
+    const elStimulus = document.getElementById('quiz-stimulus');
+    
+    const elQuestion = document.getElementById('quiz-question');
+    const elOptions = document.getElementById('quiz-options');
+    const elFeedbackContainer = document.getElementById('quiz-feedback-container');
+    const elFeedbackBox = document.getElementById('quiz-feedback-box');
+    const elFeedbackIcon = document.getElementById('quiz-feedback-icon');
+    const elFeedbackTitle = document.getElementById('quiz-feedback-title');
+    const elFeedbackText = document.getElementById('quiz-feedback-text');
+    const elNextBtn = document.getElementById('quiz-next-btn');
+
+    // Result Elements
+    const elResultScore = document.getElementById('result-score');
+    const elResultCorrect = document.getElementById('result-correct');
+    const elResultTotal = document.getElementById('result-total');
+    const elResultMessage = document.getElementById('result-message');
+    const elResultCircle = document.getElementById('result-circle');
+
+    // Essay Elements
+    const elEssayContainer = document.getElementById('essay-container');
+    const elEssayToggleBtn = document.getElementById('essay-toggle-btn');
+
+    // --- FUNCTIONS ---
+    function showScreen(screenName) {
+      Object.values(screens).forEach(s => s.classList.add('hidden'));
+      screens[screenName].classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz() {
+      currentQIndex = 0;
+      score = 0;
+      selectedAnswer = null;
+      isAnswered = false;
+      showScreen('quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questionsData[currentQIndex];
+      const progressPercent = ((currentQIndex + 1) / questionsData.length) * 100;
+
+      elCategory.textContent = q.category;
+      elProgressText.textContent = `Soal ${currentQIndex + 1} / ${questionsData.length}`;
+      elProgressBar.style.width = `${progressPercent}%`;
+      
+      // Hide stimulus box if not available
+      if (q.stimulus && q.stimulus.trim() !== '') {
+        elStimulusContainer.classList.remove('hidden');
+        elStimulus.textContent = q.stimulus;
+      } else {
+        elStimulusContainer.classList.add('hidden');
+      }
+      
+      elQuestion.textContent = q.question;
+      
+      elNextBtn.innerHTML = currentQIndex === questionsData.length - 1 
+        ? `Selesaikan Pilihan Ganda <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`
+        : `Soal Berikutnya <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>`;
+
+      renderOptions();
+      elFeedbackContainer.classList.add('hidden');
+    }
+
+    function renderOptions() {
+      const q = questionsData[currentQIndex];
+      elOptions.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        
+        let btnClass = "w-full text-left p-4 rounded-xl border border-slate-600 bg-slate-700/40 hover:bg-teal-600/20 transition duration-200 flex items-start gap-4";
+        let letterClass = "flex-shrink-0 w-8 h-8 rounded-full bg-slate-600 text-white flex items-center justify-center font-bold text-sm";
+        
+        if (!isAnswered) {
+          btn.style.cursor = "pointer";
+          btn.onclick = () => selectOption(opt.key);
+        } else {
+          btn.disabled = true;
+          btnClass = "w-full text-left p-4 rounded-xl border flex items-start gap-4 opacity-60";
+          
+          if (opt.key === q.correct) {
+            btnClass = "w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-900/40 flex items-start gap-4";
+            letterClass = "flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm";
+          } else if (opt.key === selectedAnswer && selectedAnswer !== q.correct) {
+            btnClass = "w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-900/40 flex items-start gap-4";
+            letterClass = "flex-shrink-0 w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm";
+          }
+        }
+
+        btn.className = btnClass;
+        btn.innerHTML = `
+          <span class="${letterClass}">${opt.key}</span>
+          <span class="pt-1 text-slate-200">${opt.text}</span>
+        `;
+        elOptions.appendChild(btn);
+      });
+    }
+
+    function selectOption(key) {
+      if (isAnswered) return;
+      isAnswered = true;
+      selectedAnswer = key;
+
+      const q = questionsData[currentQIndex];
+      const isCorrect = (key === q.correct);
+
+      if (isCorrect) score++;
+
+      renderOptions(); // Re-render to show colors
+      showFeedback(isCorrect, q.explanation);
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      elFeedbackContainer.classList.remove('hidden');
+      
+      if (isCorrect) {
+        elFeedbackBox.className = "p-6 rounded-2xl border bg-emerald-900/30 border-emerald-500/50 text-emerald-100 mb-6";
+        elFeedbackIcon.innerHTML = `<svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+        elFeedbackTitle.textContent = "Jawaban Kamu Tepat!";
+      } else {
+        elFeedbackBox.className = "p-6 rounded-2xl border bg-rose-900/30 border-rose-500/50 text-rose-100 mb-6";
+        elFeedbackIcon.innerHTML = `<svg class="w-7 h-7 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+        elFeedbackTitle.textContent = "Jawaban Kamu Kurang Tepat";
+      }
+
+      elFeedbackText.innerHTML = `<strong class="font-semibold">Pembahasan:</strong><br/> ${explanation}`;
+    }
+
+    function handleNextQuestion() {
+      if (currentQIndex < questionsData.length - 1) {
+        currentQIndex++;
+        selectedAnswer = null;
+        isAnswered = false;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    function showResultScreen() {
+      const total = questionsData.length;
+      const finalScore = Math.round((score / total) * 100);
+      
+      elResultScore.textContent = finalScore;
+      elResultCorrect.textContent = score;
+      elResultTotal.textContent = total; // Dynamically updated total
+      
+      elResultCircle.setAttribute('stroke-dasharray', `${finalScore}, 100`);
+
+      if (finalScore >= 80) {
+        elResultMessage.textContent = "Luar biasa! Konsep Mol dan rumus Stoikiometri sudah kamu kuasai.";
+      } else if (finalScore >= 60) {
+        elResultMessage.textContent = "Kerja bagus! Perbanyak latihan menghitung Ar dan Mr ya.";
+      } else {
+        elResultMessage.textContent = "Tetap semangat! Yuk baca lagi catatan rumus Stoikiometrinya.";
+      }
+
+      showScreen('result');
+    }
+
+    function goToEssay() {
+      showEssayAnswer = false;
+      renderEssays();
+      showScreen('essay');
+    }
+
+    function renderEssays() {
+      elEssayToggleBtn.textContent = showEssayAnswer ? 'Sembunyikan Kunci Jawaban' : 'Lihat Kunci Jawaban';
+      elEssayContainer.innerHTML = '';
+
+      essaysData.forEach((essay, index) => {
+        const div = document.createElement('div');
+        div.className = "bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8 shadow-md";
+        
+        let answerBlock = '';
+        if (showEssayAnswer) {
+          answerBlock = `
+            <div class="mt-6 p-5 bg-teal-900/20 border border-teal-500/30 rounded-lg animate-fade-in-up">
+              <h4 class="font-bold text-teal-300 mb-2 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Referensi Jawaban:
+              </h4>
+              <div class="text-slate-300 text-sm md:text-base space-y-2">
+                ${essay.answerHTML}
+              </div>
+            </div>
+          `;
+        }
+
+        div.innerHTML = `
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-teal-300">
+              ${index + 1}
+            </div>
+            <div class="w-full">
+              <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2 block">${essay.category}</span>
+              <p class="text-lg leading-relaxed text-slate-100 whitespace-pre-wrap">${essay.question}</p>
+              
+              <div class="mt-4">
+                <textarea class="w-full bg-slate-900 border border-slate-600 rounded-lg p-4 text-slate-200 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 placeholder-slate-500 min-h-[120px]" placeholder="Ketik perhitungan dan jawabanmu di sini untuk latihan mandiri..."></textarea>
+              </div>
+              
+              ${answerBlock}
+            </div>
+          </div>
+        `;
+        
+        elEssayContainer.appendChild(div);
+      });
+    }
+
+    function toggleEssayAnswers() {
+      showEssayAnswer = !showEssayAnswer;
+      renderEssays();
+    }
+
+    function goHome() {
+      showScreen('start');
+    }
+  </script>
+</body>
+</html>
